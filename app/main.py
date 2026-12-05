@@ -32,6 +32,32 @@ app.mount(
 templates = Jinja2Templates(directory="app/templates")
 
 
+@app.on_event("startup")
+def index_sample_pdf():
+    existing = vector_store.get(limit=1)
+
+    if existing.get("ids"):
+        print("Documents already exist in ChromaDB.")
+        return
+
+    sample_path = Path("data/documents/sample.pdf")
+
+    if sample_path.exists():
+        print("Indexing sample PDF...")
+
+        documents = load_pdf(sample_path)
+        chunks = create_chunks(documents)
+
+        for chunk in chunks:
+            chunk.metadata["source"] = sample_path.name
+
+        ids = add_documents_to_store(chunks)
+
+        print(f"Sample PDF indexed successfully: {len(ids)} vectors")
+    else:
+        print("Sample PDF not found.")
+
+
 # Define request structure
 class QuestionRequest(BaseModel):
     question: str
