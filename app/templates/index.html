@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAG Agent 2.0 | Intelligent Document Assistant</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+
+            <div class="brand-text">
+                <h2>RAG Agent 2.0</h2>
+                <span>Intelligent Workspace</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <button class="nav-btn active" type="button">
+            ✦ &nbsp; <span class="nav-text">AI Assistant</span>
+        </button>
+
+        <button class="nav-btn" type="button"
+                onclick="document.getElementById('uploadPanel').scrollIntoView({behavior:'smooth'})">
+            ▤ &nbsp; <span class="nav-text">Documents</span>
+        </button>
+
+        <div class="nav-label">TOOLS</div>
+
+        <button class="nav-btn" type="button" id="newChatBtn">
+            ＋ &nbsp; <span class="nav-text">New Conversation</span>
+        </button>
+
+        <div class="sidebar-bottom">
+            <div style="font-size:12px; margin-bottom:9px;">
+                <span class="status-dot"></span>
+                System Ready
+            </div>
+
+            <p style="font-size:10px; color:#94a3b8;">
+                Powered by LangGraph, ChromaDB & Ollama
+            </p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h3>AI Document Assistant</h3>
+                <p>Ask questions and explore your documents</p>
+            </div>
+
+            <div class="top-badge">
+                ● AI Agent Online
+            </div>
+
+        </header>
+
+
+        <section class="workspace">
+
+            <!-- WELCOME -->
+            <div class="welcome-section">
+
+                <h1>What would you like to know? ✨</h1>
+
+                <p>
+                    Upload your documents, ask questions, and get
+                    intelligent answers backed by your own knowledge base.
+                </p>
+
+            </div>
+
+
+            <!-- DOCUMENT UPLOAD -->
+            <section class="panel" id="uploadPanel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>Knowledge Base</h2>
+                        <p>Upload a PDF to start asking questions</p>
+                    </div>
+
+                    <span class="top-badge">PDF Support</span>
+
+                </div>
+
+
+                <div class="upload-area" id="uploadArea">
+
+                    <div class="upload-icon">📄</div>
+
+                    <h3>Upload your PDF document</h3>
+
+                    <p>
+                        Drag and drop your file here or select it from your computer
+                    </p>
+
+                    <input
+                        type="file"
+                        id="pdfFile"
+                        accept=".pdf,application/pdf"
+                    >
+
+                    <p id="fileName" style="margin-top:12px;">
+                        No file selected
+                    </p>
+
+                    <button
+                        class="primary-btn"
+                        type="button"
+                        onclick="document.getElementById('pdfFile').click()"
+                    >
+                        Browse Files
+                    </button>
+
+                </div>
+
+
+                <button
+                    class="primary-btn"
+                    id="uploadBtn"
+                    type="button"
+                    onclick="uploadPDF()"
+                >
+                    Upload Document →
+                </button>
+
+                <div id="uploadResult" class="status-message hidden"></div>
+
+            </section>
+
+
+            <!-- CHAT SECTION -->
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>AI Conversation</h2>
+                        <p>Chat with your uploaded documents</p>
+                    </div>
+
+                    <button
+                        class="secondary-btn"
+                        type="button"
+                        id="newChatBtn"
+                    >
+                        + New Chat
+                    </button>
+
+                </div>
+
+
+                <!-- CHAT MESSAGES -->
+                <div class="chat-area" id="chatArea">
+
+                    <div class="empty-state" id="emptyState">
+
+                        <div class="big-icon">✦</div>
+
+                        <h3>Your AI assistant is ready</h3>
+
+                        <p>
+                            Upload a PDF and ask anything about its content.
+                            Your answers will include document references.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SOURCES -->
+                <div class="sources-box hidden" id="sources">
+
+                    <h4>📚 Referenced Sources</h4>
+
+                    <ul id="sourceList"></ul>
+
+                </div>
+
+
+                <!-- SUGGESTED QUESTIONS -->
+                <div style="margin:20px 0;">
+
+                    <p style="font-size:11px; color:#94a3b8; margin-bottom:12px;">
+                        TRY ASKING
+                    </p>
+
+                    <button
+                        class="secondary-btn suggestion"
+                        data-question="Summarize this document."
+                        type="button"
+                    >
+                        Summarize document
+                    </button>
+
+                    <button
+                        class="secondary-btn suggestion"
+                        data-question="What are the main topics in this document?"
+                        type="button"
+                    >
+                        Main topics
+                    </button>
+
+                    <button
+                        class="secondary-btn suggestion"
+                        data-question="Explain the important concepts."
+                        type="button"
+                    >
+                        Important concepts
+                    </button>
+
+                </div>
+
+
+                <!-- CHAT INPUT -->
+                <div class="chat-input-area">
+
+                    <textarea
+                        id="question"
+                        placeholder="Ask a question about your documents..."
+                    ></textarea>
+
+                    <div class="input-footer">
+
+                        <span>Enter to send · Shift + Enter for new line</span>
+
+                        <button
+                            class="primary-btn"
+                            id="askBtn"
+                            type="button"
+                            onclick="askQuestion()"
+                        >
+                            Ask AI →
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+                RAG Agent 2.0 · Intelligent Document Assistant
+                <br>
+                Built with FastAPI, LangGraph, ChromaDB & Ollama
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="/static/js/script.js"></script>
+
+</body>
+</html>
